@@ -1,0 +1,66 @@
+services:
+  singlestore:
+    image: ghcr.io/singlestore-labs/singlestoredb-dev:latest
+    platform: linux/amd64
+    container_name: singlestore_db
+    restart: unless-stopped
+    ports:
+      - "${SINGLE_STORE_DB_PORT:-3306}:3306"
+      - "${SINGLE_STORE_STUDIO_UI_PORT:-8080}:8080"
+      - "${SINGLE_STORE_DATA_API_PORT:-9000}:9000"
+    environment:
+      ROOT_PASSWORD: "${SINGLESTORE_PASSWORD:-docker}"
+    volumes:
+      - singlestore-data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"          # maximum CPU allocation
+          memory: 4G           # maximum RAM allocation
+        reservations:
+          cpus: "2.0"          # minimum CPU allocation
+          memory: 4G           # minimum RAM allocation
+
+  redis:
+    image: redis:latest
+    container_name: redis_db
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: redis-server --requirepass "${REDIS_PASSWORD:-docker}" --appendonly yes
+    volumes:
+      - redis-data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+        reservations:
+          cpus: "2.0"
+          memory: 4G
+
+  postgres:
+    image: postgres:latest
+    container_name: postgres_db
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-leaderboard}"
+      POSTGRES_USER: "${POSTGRES_USER:-docker}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-docker}"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+        reservations:
+          cpus: "2.0"
+          memory: 4G
+
+volumes:
+  singlestore-data:
+  redis-data:
+  postgres-data:
