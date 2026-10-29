@@ -61,8 +61,6 @@ services:
                     cpus: "2.0"
                     memory: 4G
 
-# $ psql --host=localhost --port=5432 --username=docker --dbname=leaderboard
-
 volumes:
     singlestore-data:
     redis-data:
