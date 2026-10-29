@@ -9,33 +9,133 @@
 
 ## Docker Setup
 
-### 1. Clone the repository
+### Clone the repository
 
 ```bash
 git clone git@github.com:zmoerema/infoh415-project.git
 cd infoh415-project
 ```
 
-### 2. Setup environment variables
+### Setup environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-### 3. Start all database services
+> **Note:** You can edit the `.env` file to change the default ports and passwords for the database services if needed.
+
+### Start the database services
+
+To start all three database services in the background:
 
 ```bash
 docker compose up -d
 ```
 
-### 4. Verify running services
+To start an individual database service:
 
 ```bash
-docker ps
+docker compose up -d singlestore    # Starts SingleStore
+docker compose up -d redis          # Starts Redis
+docker compose up -d postgres       # Starts PostgreSQL
 ```
 
-### 5. Stop all database services
+### Check status and logs
+
+First, you can check the status of all running containers with the following command:
 
 ```bash
-docker compose down
+docker compose ps
 ```
+
+Then, you can view the logs of each database service to ensure they are running correctly:
+
+```bash
+docker compose logs -f singlestore
+docker compose logs -f redis
+docker compose logs -f postgres
+```
+
+### Stop the database services
+
+To stop all three database services:
+
+```bash
+docker compose stop
+```
+
+To stop an individual database service:
+
+```bash
+docker compose stop singlestore     # Stops SingleStore
+docker compose stop redis           # Stops Redis
+docker compose stop postgres        # Stops PostgreSQL
+```
+
+If you want to completely remove the containers but keep the data volumes:
+
+```bash
+docker compose down [singlestore|redis|postgres]
+```
+
+If you want to remove the containers and the associated data volumes:
+
+```bash
+docker compose down -v [singlestore|redis|postgres]
+```
+
+## Database Connections
+
+### SingleStore
+
+#### Container CLI
+
+Connect and authenticate via prompt:
+
+```bash
+docker exec -it singlestore_db singlestore -u root -p
+# Password: docker
+```
+
+#### SingleStore Studio GUI
+
+Open [SingleStore Studio](http://localhost:8080) in your browser.
+* **Username:** `root`
+* **Password:** `docker`
+
+### Redis
+
+#### Container CLI
+
+Connect and authenticate via prompt:
+
+```bash
+docker exec -it redis_db redis-cli --askpass
+# Password: docker
+```
+
+#### RedisInsight GUI
+
+* **Host:** `localhost`
+* **Port:** `6379`
+* **Username:** `default`
+* **Password:** `docker`
+
+### PostgreSQL
+
+#### Container CLI
+
+Connect and authenticate via prompt:
+
+```bash
+docker exec -it postgres_db psql -U docker -d leaderboard
+# Password: docker
+```
+
+#### pgAdmin GUI
+
+* **Host:** `localhost`
+* **Port:** `5432`
+* **Database:** `leaderboard`
+* **Username:** `docker`
+* **Password:** `docker`
