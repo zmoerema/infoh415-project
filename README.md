@@ -1,10 +1,11 @@
 # In-Memory Databases: SingleStore vs. Redis
 
-##  Team
-* Frances Joffany Navarro
-* Coline Clerbaux
-* Robin Sallé
-* Zoé Moeremans
+- **Team members:**
+    - Frances Joffany Navarro
+    - Coline Clerbaux
+    - Robin Sallé
+    - Zoé Moeremans
+- **Submission deadline:** December 14, 2026
 
 ## Docker Setup
 
@@ -38,7 +39,3 @@ docker ps
 ```bash
 docker compose down
 ```
-
-## Deadline
-
-Week of Monday, December 14, 2026
