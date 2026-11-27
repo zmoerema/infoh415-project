@@ -13,7 +13,7 @@
 
 ```bash
 git clone git@github.com:zmoerema/infoh415-project.git
-cd infoh415-project
+cd infoh415-project/docker
 ```
 
 ### Setup environment variables

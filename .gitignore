@@ -1,4 +1,6 @@
-.env
-*.log
-/data
-*.csv
+.venv
+
+**/*.csv
+**/*.env
+**/*.log
+**/*.zst
