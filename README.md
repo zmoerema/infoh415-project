@@ -142,6 +142,16 @@ docker exec -it postgres_db psql -U docker -d leaderboard
 
 ## Tool Benchmarks
 
+From the repository root, configure the database environment and install the Python dependencies:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+The benchmark scripts use the default database ports and passwords in `.env.example`. If you change them, update the connection settings in the benchmark scripts too.
+
 Place the compressed Lichess dataset at `data/input/lichess_dataset.zst`. From the repository root, generate the CSV files with:
 
 ```bash
