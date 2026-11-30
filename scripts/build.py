@@ -1,8 +1,11 @@
-import csv, io, sys, zstandard
+"""Convert a compressed Lichess dataset into player and rating-update CSV files."""
 
-"""
-This script reads the .zst lichess dataset and extract the data to CSV files
-"""
+import argparse
+import csv
+import io
+from pathlib import Path
+
+import zstandard
 
 def games(path):
     """Reads the .zst in streaming and returns a dict per game."""
@@ -20,13 +23,35 @@ def games(path):
             yield h
 
 def main():
-    if len(sys.argv) != 4:
-        print("Usage: python3 build.py <lichess_dataset.zst> <players_csv> <updates_csv>")
-    
-    src, players_csv, updates_csv = sys.argv[1:4]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "dataset",
+        nargs="?",
+        type=Path,
+        default=Path("data/input/lichess_dataset.zst"),
+        help="input .zst dataset (default: data/input/lichess_dataset.zst)",
+    )
+    parser.add_argument(
+        "players_csv",
+        nargs="?",
+        type=Path,
+        default=Path("data/output/players.csv"),
+        help="players CSV output (default: data/output/players.csv)",
+    )
+    parser.add_argument(
+        "updates_csv",
+        nargs="?",
+        type=Path,
+        default=Path("data/output/updates.csv"),
+        help="updates CSV output (default: data/output/updates.csv)",
+    )
+    args = parser.parse_args()
+
+    args.players_csv.parent.mkdir(parents=True, exist_ok=True)
+    args.updates_csv.parent.mkdir(parents=True, exist_ok=True)
 
     # Sort games by chronology order
-    rows = sorted(games(src), key=lambda g: (g.get("UTCDate", ""), g.get("UTCTime", "")))
+    rows = sorted(games(args.dataset), key=lambda g: (g.get("UTCDate", ""), g.get("UTCTime", "")))
 
     start = {}      # player -> first read elo (starting elo)
     updates = []    # (date, hour, player, diff)
@@ -39,9 +64,9 @@ def main():
             updates.append((game["UTCDate"], game["UTCTime"], name, int(diff)))
 
     # Write results to csv files
-    with open(players_csv, "w", newline="") as f:
+    with open(args.players_csv, "w", newline="") as f:
         w = csv.writer(f); w.writerow(["name", "rating"]); w.writerows(start.items())
-    with open(updates_csv, "w", newline="") as f:
+    with open(args.updates_csv, "w", newline="") as f:
         w = csv.writer(f); w.writerow(["date", "time", "name", "diff"]); w.writerows(updates)
 
     # Print summary
