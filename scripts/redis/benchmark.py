@@ -1,0 +1,89 @@
+import redis
+from .. import utils
+
+CONFIG = {
+    "password": "docker",
+    "host": "localhost",
+    "port": 6379,
+    "decode_responses": True
+}
+
+
+def batch_insert(r, key, players):
+    with r.pipeline(transaction=False) as pipe:
+        for name, rating in players:
+            pipe.zadd(key, {name: rating})
+
+        pipe.execute()
+
+
+def single_insert(r, key, players):
+    for name, rating in players:
+        r.zadd(key, {name: rating})
+
+
+def batch_update(r, key, updates):
+    with r.pipeline(transaction=False) as pipe:
+        for name, diff in updates:
+            pipe.zincrby(key, diff, name)
+
+        pipe.execute()
+
+
+def single_update(r, key, updates):
+    for name, diff in updates:
+        r.zincrby(key, diff, name)
+
+
+def empty_table(r, key):
+    r.delete(key)
+
+
+def reset_table(r, key, players):
+    empty_table(r, key)
+    batch_insert(r, key, players)
+
+
+def main():
+    players = utils.load_players("data/output/players.csv")
+    updates = utils.load_updates("data/output/updates.csv")
+    players_by_tier, updates_by_tier = utils.build_tiers(players, updates)
+
+    with redis.Redis(**CONFIG) as conn:
+        key = "leaderboard:batch_vs_single"
+
+        # Batch insert
+        res_batch_players = utils.benchmark(
+            lambda nb: empty_table(conn, key),
+            lambda subset: batch_insert(conn, key, subset),
+            players_by_tier,
+        )
+        print("Batch insert players (ms/op):", res_batch_players)
+
+        # Single insert
+        res_single_players = utils.benchmark(
+            lambda nb: empty_table(conn, key),
+            lambda subset: single_insert(conn, key, subset),
+            players_by_tier,
+        )
+        print("Single insert players (ms/op):", res_single_players)
+
+        # Batch update
+        res_batch_updates = utils.benchmark(
+            lambda nb: reset_table(conn, key, players_by_tier[nb]),
+            lambda subset: batch_update(conn, key, subset),
+            updates_by_tier,
+        )
+        print("Batch update players (ms/op):", res_batch_updates)
+
+        # Single update
+        res_single_updates = utils.benchmark(
+            lambda nb: reset_table(conn, key, players_by_tier[nb]),
+            lambda subset: single_update(conn, key, subset),
+            updates_by_tier,
+        )
+        print("Single update players (ms/op):", res_single_updates)
+
+
+if __name__ == "__main__":
+    main()
