@@ -93,7 +93,7 @@ def init_db(cur):
         CREATE ROWSTORE TABLE IF NOT EXISTS players (
             name VARCHAR(255) PRIMARY KEY,
             rating INT NOT NULL,
-            KEY idx_rating (rating) USING SKIPLIST
+            KEY idx_rating (rating)
         );
         """
     )
