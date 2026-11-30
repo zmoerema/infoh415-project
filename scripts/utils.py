@@ -1,8 +1,11 @@
 import csv
+import os
 import statistics
 import time
+from pathlib import Path
 
-DATA_DIR = "data/"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path("data").resolve()
 INPUT_DIR = DATA_DIR / "input"
 OUTPUT_DIR = DATA_DIR / "output"
 RESULTS_DIR = DATA_DIR / "results"
