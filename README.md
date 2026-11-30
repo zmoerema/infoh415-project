@@ -139,3 +139,20 @@ docker exec -it postgres_db psql -U docker -d leaderboard
 * **Database:** `leaderboard`
 * **Username:** `docker`
 * **Password:** `docker`
+
+## Tool Benchmarks
+
+Place the compressed Lichess dataset at `data/input/lichess_dataset.zst`. From the repository root, generate the CSV files with:
+
+```bash
+python -m scripts.build
+```
+
+The script creates `data/output/players.csv` and `data/output/updates.csv`. You can pass the dataset and output paths as positional arguments to use different locations.
+
+Start Redis and SingleStore as described in [Docker Setup](#docker-setup), then run the benchmarks from the repository root:
+
+```bash
+python -m scripts.redis.benchmark
+python -m scripts.store.benchmark
+```
