@@ -1,5 +1,6 @@
 import redis
 from .. import utils
+from .. import plots
 
 CONFIG = {
     "password": "docker",
@@ -45,8 +46,8 @@ def reset_table(r, key, players):
 
 
 def main():
-    players = utils.load_players("data/output/players.csv")
-    updates = utils.load_updates("data/output/updates.csv")
+    players = utils.load_players(utils.OUTPUT_DIR / "players.csv")
+    updates = utils.load_updates(utils.OUTPUT_DIR / "updates.csv")
     players_by_tier, updates_by_tier = utils.build_tiers(players, updates)
 
     with redis.Redis(**CONFIG) as conn:
@@ -58,6 +59,7 @@ def main():
             lambda subset: batch_insert(conn, key, subset),
             players_by_tier,
         )
+        plots.save_times(utils.REDIS_RESULTS_DIR / "batch_insert.csv", res_batch_players)
         print("Batch insert players (ms/op):", res_batch_players)
 
         # Single insert
@@ -66,6 +68,7 @@ def main():
             lambda subset: single_insert(conn, key, subset),
             players_by_tier,
         )
+        plots.save_times(utils.REDIS_RESULTS_DIR / "single_insert.csv", res_single_players)
         print("Single insert players (ms/op):", res_single_players)
 
         # Batch update
@@ -74,6 +77,7 @@ def main():
             lambda subset: batch_update(conn, key, subset),
             updates_by_tier,
         )
+        plots.save_times(utils.REDIS_RESULTS_DIR / "batch_update.csv", res_batch_updates)
         print("Batch update players (ms/op):", res_batch_updates)
 
         # Single update
@@ -82,6 +86,7 @@ def main():
             lambda subset: single_update(conn, key, subset),
             updates_by_tier,
         )
+        plots.save_times(utils.REDIS_RESULTS_DIR / "single_update.csv", res_single_updates)
         print("Single update players (ms/op):", res_single_updates)
 
 

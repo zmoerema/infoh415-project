@@ -1,6 +1,20 @@
 import csv
+import os
 import statistics
 import time
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path("data").resolve()
+INPUT_DIR = DATA_DIR / "input"
+OUTPUT_DIR = DATA_DIR / "output"
+RESULTS_DIR = DATA_DIR / "results"
+PLOTS_DIR = DATA_DIR / "plots"
+
+REDIS_RESULTS_DIR = RESULTS_DIR / "redis"
+STORE_RESULTS_DIR = RESULTS_DIR / "store"
+REDIS_PLOTS_DIR = PLOTS_DIR / "redis"
+STORE_PLOTS_DIR = PLOTS_DIR / "store"
 
 NB_OBJECTS = [1_000, 10_000, 100_000, 1_000_000]  # 1K, 10K, 100K, and 1M
 

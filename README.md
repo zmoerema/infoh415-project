@@ -152,13 +152,19 @@ python -m pip install -r requirements.txt
 
 The benchmark scripts use the default database ports and passwords in `.env.example`. If you change them, update the connection settings in the benchmark scripts too.
 
-Place the compressed Lichess dataset at `data/input/lichess_dataset.zst`. From the repository root, generate the CSV files with:
+Place the compressed Lichess dataset at `data/input/lichess_dataset.zst`. The scripts resolve data paths relative to the repository root, not the current working directory. To use a different data directory for every script, set `INFOH415_DATA_DIR` to the directory containing the `input/`, `output/`, `results/`, and `plots/` folders; relative values are resolved from the repository root. For example:
+
+```bash
+export INFOH415_DATA_DIR=/path/to/project-data
+```
+
+From the repository root, generate the CSV files with:
 
 ```bash
 python -m scripts.build
 ```
 
-The script creates `data/output/players.csv` and `data/output/updates.csv`. You can pass the dataset and output paths as positional arguments to use different locations.
+The script creates `data/output/players.csv` and `data/output/updates.csv`. It also accepts explicit input and output file paths, but use `INFOH415_DATA_DIR` when you want the benchmarks and plots to use a different data location too.
 
 Start Redis and SingleStore as described in [Docker Setup](#docker-setup), then run the benchmarks from the repository root:
 
@@ -166,3 +172,11 @@ Start Redis and SingleStore as described in [Docker Setup](#docker-setup), then 
 python -m scripts.redis.benchmark
 python -m scripts.store.benchmark
 ```
+
+The results are saved under `data/results/`. Plot the results with:
+
+```bash
+python -m scripts.plots
+```
+
+Plots are saved under `data/plots/`.
