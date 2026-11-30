@@ -1,11 +1,11 @@
 """Convert a compressed Lichess dataset into player and rating-update CSV files."""
 
+from pathlib import Path
 import argparse
 import csv
 import io
-from pathlib import Path
-
 import zstandard
+from . import utils
 
 def games(path):
     """Reads the .zst in streaming and returns a dict per game."""
@@ -28,22 +28,22 @@ def main():
         "dataset",
         nargs="?",
         type=Path,
-        default=Path("data/input/lichess_dataset.zst"),
-        help="input .zst dataset (default: data/input/lichess_dataset.zst)",
+        default=utils.INPUT_DIR / "lichess_dataset.zst",
+        help=f"input .zst dataset (default: {utils.INPUT_DIR / 'lichess_dataset.zst'})",
     )
     parser.add_argument(
         "players_csv",
         nargs="?",
         type=Path,
-        default=Path("data/output/players.csv"),
-        help="players CSV output (default: data/output/players.csv)",
+        default=utils.OUTPUT_DIR / "players.csv",
+        help=f"players CSV output (default: {utils.OUTPUT_DIR / 'players.csv'})",
     )
     parser.add_argument(
         "updates_csv",
         nargs="?",
         type=Path,
-        default=Path("data/output/updates.csv"),
-        help="updates CSV output (default: data/output/updates.csv)",
+        default=utils.OUTPUT_DIR / "updates.csv",
+        help=f"updates CSV output (default: {utils.OUTPUT_DIR / 'updates.csv'})",
     )
     args = parser.parse_args()
 

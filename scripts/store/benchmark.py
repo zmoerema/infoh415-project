@@ -69,8 +69,8 @@ def init_db(cur):
 
 
 def main():
-    players = utils.load_players("data/output/players.csv")
-    updates = utils.load_updates("data/output/updates.csv")
+    players = utils.load_players(utils.OUTPUT_DIR / "players.csv")
+    updates = utils.load_updates(utils.OUTPUT_DIR / "updates.csv")
     players_by_tier, updates_by_tier = utils.build_tiers(players, updates)
 
     with s2.connect(**CONFIG) as conn:
@@ -83,7 +83,7 @@ def main():
                 lambda subset: batch_insert(cur, subset),
                 players_by_tier,
             )
-            plots.save_times("data/results/store/batch_insert.csv", res_batch_insert)
+            plots.save_times(utils.STORE_RESULTS_DIR / "batch_insert.csv", res_batch_insert)
             print("Batch insert players (ms/op):", res_batch_insert)
 
             # Single insert
@@ -92,7 +92,7 @@ def main():
                 lambda subset: single_insert(cur, subset),
                 players_by_tier,
             )
-            plots.save_times("data/results/store/single_insert.csv", res_single_insert)
+            plots.save_times(utils.STORE_RESULTS_DIR / "single_insert.csv", res_single_insert)
             print("Single insert players (ms/op):", res_single_insert)
 
             # Batch update
@@ -101,7 +101,7 @@ def main():
                 lambda subset: batch_update(cur, subset),
                 updates_by_tier,
             )
-            plots.save_times("data/results/store/batch_update.csv", res_batch_update)
+            plots.save_times(utils.STORE_RESULTS_DIR / "batch_update.csv", res_batch_update)
             print("Batch update players (ms/op):", res_batch_update)
 
             # Single update
@@ -110,7 +110,7 @@ def main():
                 lambda subset: single_update(cur, subset),
                 updates_by_tier,
             )
-            plots.save_times("data/results/store/single_update.csv", res_single_update)
+            plots.save_times(utils.STORE_RESULTS_DIR / "single_update.csv", res_single_update)
             print("Single update players (ms/op):", res_single_update)
 
 

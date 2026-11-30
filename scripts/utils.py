@@ -2,6 +2,17 @@ import csv
 import statistics
 import time
 
+DATA_DIR = "data/"
+INPUT_DIR = DATA_DIR / "input"
+OUTPUT_DIR = DATA_DIR / "output"
+RESULTS_DIR = DATA_DIR / "results"
+PLOTS_DIR = DATA_DIR / "plots"
+
+REDIS_RESULTS_DIR = RESULTS_DIR / "redis"
+STORE_RESULTS_DIR = RESULTS_DIR / "store"
+REDIS_PLOTS_DIR = PLOTS_DIR / "redis"
+STORE_PLOTS_DIR = PLOTS_DIR / "store"
+
 NB_OBJECTS = [1_000, 10_000, 100_000, 1_000_000]  # 1K, 10K, 100K, and 1M
 
 NB_RUNS_COLD = 1
