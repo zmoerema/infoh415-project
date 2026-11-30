@@ -1,5 +1,6 @@
 import singlestoredb as s2
 from .. import utils
+from .. import plots
 
 CONFIG = {
     "user": "root",
@@ -77,36 +78,40 @@ def main():
             init_db(cur)
 
             # Batch insert
-            res_batch_players = utils.benchmark(
+            res_batch_insert = utils.benchmark(
                 lambda nb: empty_table(cur),
                 lambda subset: batch_insert(cur, subset),
                 players_by_tier,
             )
-            print("Batch insert players (ms/op):", res_batch_players)
+            plots.save_times("data/results/batch_insert.csv", res_batch_insert)
+            print("Batch insert players (ms/op):", res_batch_insert)
 
             # Single insert
-            res_single_players = utils.benchmark(
+            res_single_insert = utils.benchmark(
                 lambda nb: empty_table(cur),
                 lambda subset: single_insert(cur, subset),
                 players_by_tier,
             )
-            print("Single insert players (ms/op):", res_single_players)
+            plots.save_times("data/results/single_insert.csv", res_single_insert)
+            print("Single insert players (ms/op):", res_single_insert)
 
             # Batch update
-            res_batch_updates = utils.benchmark(
+            res_batch_update = utils.benchmark(
                 lambda nb: reset_table(cur, players_by_tier[nb]),
                 lambda subset: batch_update(cur, subset),
                 updates_by_tier,
             )
-            print("Batch update players (ms/op):", res_batch_updates)
+            plots.save_times("data/results/batch_update.csv", res_batch_update)
+            print("Batch update players (ms/op):", res_batch_update)
 
             # Single update
-            res_single_updates = utils.benchmark(
+            res_single_update = utils.benchmark(
                 lambda nb: reset_table(cur, players_by_tier[nb]),
                 lambda subset: single_update(cur, subset),
                 updates_by_tier,
             )
-            print("Single update players (ms/op):", res_single_updates)
+            plots.save_times("data/results/single_update.csv", res_single_update)
+            print("Single update players (ms/op):", res_single_update)
 
 
 if __name__ == "__main__":
