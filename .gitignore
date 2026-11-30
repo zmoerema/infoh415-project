@@ -3,6 +3,7 @@
 **/*.csv
 **/*.env
 **/*.log
+**/*.png
 **/*.zst
 
 **/__pycache__
