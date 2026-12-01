@@ -1,4 +1,6 @@
 import singlestoredb as s2
+import random
+
 from .. import utils
 from .. import plots
 
@@ -144,7 +146,7 @@ def main():
             # Fetch rank
             res_fetch_rank = utils.benchmark(
                 lambda nb: reset_table(cur, players_by_tier[nb]),
-                lambda subset: fetch_rank(cur, "Player500"),
+                lambda subset: fetch_rank(cur, random.choice(subset)[0]),
                 players_by_tier,
             )
             plots.save_times(utils.STORE_RESULTS_DIR / "fetch_rank.csv", res_fetch_rank)
@@ -153,7 +155,7 @@ def main():
             # Fetch score
             res_fetch_score = utils.benchmark(
                 lambda nb: reset_table(cur, players_by_tier[nb]),
-                lambda subset: fetch_score(cur, "Player500"),
+                lambda subset: fetch_score(cur, random.choice(subset)[0]),
                 players_by_tier,
             )
             plots.save_times(utils.STORE_RESULTS_DIR / "fetch_score.csv", res_fetch_score)
