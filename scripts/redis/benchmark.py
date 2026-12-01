@@ -36,6 +36,18 @@ def single_update(r, key, updates):
         r.zincrby(key, diff, name)
 
 
+def fetch_rank(r, key, name):
+    return r.zrevrank(key, name)
+
+
+def fetch_score(r, key, name):
+    return r.zscore(key, name)
+
+
+def fetch_top(r, key, n):
+    return r.zrevrange(key, 0, n - 1, withscores=True)
+
+
 def empty_table(r, key):
     r.delete(key)
 
@@ -88,6 +100,33 @@ def main():
         )
         plots.save_times(utils.REDIS_RESULTS_DIR / "single_update.csv", res_single_updates)
         print("Single update players (ms/op):", res_single_updates)
+
+        # Fetch rank
+        res_fetch_rank = utils.benchmark(
+            lambda nb: reset_table(conn, key, players_by_tier[nb]),
+            lambda subset: fetch_rank(conn, key, subset[0][0]),
+            players_by_tier,
+        )
+        plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_rank.csv", res_fetch_rank)
+        print("Fetch rank (ms/op):", res_fetch_rank)
+
+        # Fetch score
+        res_fetch_score = utils.benchmark(
+            lambda nb: reset_table(conn, key, players_by_tier[nb]),
+            lambda subset: fetch_score(conn, key, subset[0][0]),
+            players_by_tier,
+        )
+        plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_score.csv", res_fetch_score)
+        print("Fetch score (ms/op):", res_fetch_score)
+
+        # Fetch top N
+        res_fetch_top = utils.benchmark(
+            lambda nb: reset_table(conn, key, players_by_tier[nb]),
+            lambda subset: fetch_top(conn, key, 10),
+            players_by_tier,
+        )
+        plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_top.csv", res_fetch_top)
+        print("Fetch top N (ms/op):", res_fetch_top)
 
 
 if __name__ == "__main__":
