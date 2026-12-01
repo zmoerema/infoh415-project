@@ -139,3 +139,40 @@ docker exec -it postgres_db psql -U docker -d leaderboard
 * **Database:** `leaderboard`
 * **Username:** `docker`
 * **Password:** `docker`
+
+## Tool Benchmarks
+
+From the repository root, configure the database environment and install the Python dependencies:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+The benchmark scripts use the default database ports and passwords in `.env.example`. If you change them, update the connection settings in the benchmark scripts too.
+
+Place the compressed Lichess dataset at `data/input/lichess_dataset.zst`. The scripts resolve data paths relative to the repository root, not the current working directory.
+
+From the repository root, generate the CSV files with:
+
+```bash
+python -m scripts.build
+```
+
+The script creates `data/output/players.csv` and `data/output/updates.csv`. It also accepts explicit input and output file paths.
+
+Start Redis and SingleStore as described in [Docker Setup](#docker-setup), then run the benchmarks from the repository root:
+
+```bash
+python -m scripts.benchmark.redis
+python -m scripts.benchmark.store
+```
+
+The results are saved under `data/results/`. Plot the results with:
+
+```bash
+python -m scripts.plots
+```
+
+Plots are saved under `data/plots/`.

@@ -1,0 +1,4 @@
+matplotlib
+redis
+singlestoredb
+zstandard
