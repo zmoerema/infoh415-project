@@ -44,6 +44,34 @@ def single_update(cur, updates):
         )
 
 
+def fetch_rank(cur, name):
+    cur.execute(
+        """
+        SELECT COUNT(*) + 1 AS rank
+        FROM players
+        WHERE rating > (SELECT rating FROM players WHERE name = %s)
+        """,
+        (name,),
+    )
+    return cur.fetchone()[0]
+
+
+def fetch_score(cur, name):
+    cur.execute(
+        "SELECT rating FROM players WHERE name = %s",
+        (name,),
+    )
+    return cur.fetchone()[0]
+
+
+def fetch_top_n(cur, n):
+    cur.execute(
+        "SELECT name, rating FROM players ORDER BY rating DESC LIMIT %s",
+        (n,),
+    )
+    return cur.fetchall()
+
+
 def empty_table(cur):
     cur.execute("TRUNCATE TABLE players")
 
@@ -112,6 +140,33 @@ def main():
             )
             plots.save_times(utils.STORE_RESULTS_DIR / "single_update.csv", res_single_update)
             print("Single update players (ms/op):", res_single_update)
+
+            # Fetch rank
+            res_fetch_rank = utils.benchmark(
+                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda subset: fetch_rank(cur, "Player500"),
+                players_by_tier,
+            )
+            plots.save_times(utils.STORE_RESULTS_DIR / "fetch_rank.csv", res_fetch_rank)
+            print("Fetch rank (ms/op):", res_fetch_rank)
+
+            # Fetch score
+            res_fetch_score = utils.benchmark(
+                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda subset: fetch_score(cur, "Player500"),
+                players_by_tier,
+            )
+            plots.save_times(utils.STORE_RESULTS_DIR / "fetch_score.csv", res_fetch_score)
+            print("Fetch score (ms/op):", res_fetch_score)
+
+            # Fetch top N
+            res_fetch_top_n = utils.benchmark(
+                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda subset: fetch_top_n(cur, 10),
+                players_by_tier,
+            )
+            plots.save_times(utils.STORE_RESULTS_DIR / "fetch_top_n.csv", res_fetch_top_n)
+            print("Fetch top N (ms/op):", res_fetch_top_n)
 
 
 if __name__ == "__main__":
