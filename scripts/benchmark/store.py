@@ -172,7 +172,7 @@ def main():
             # Fetch range
             res_fetch_range = utils.benchmark(
                 lambda nb: reset_table(cur, players_by_tier[nb]),
-                lambda subset: fetch_range(cur, 1000, 2000),
+                lambda subset: fetch_range(cur, 1500, 2000),
                 players_by_tier,
             )
             plots.save_times(utils.STORE_RESULTS_DIR / "fetch_range.csv", res_fetch_range)
