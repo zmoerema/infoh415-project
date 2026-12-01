@@ -46,7 +46,11 @@ def fetch_score(r, key, name):
     return r.zscore(key, name)
 
 
-def fetch_top(r, key, n):
+def fetch_range(r, key, start_elo, end_elo):
+   return r.zrevrangebyscore(key, end_elo, start_elo, withscores=True)
+
+
+def fetch_top_n(r, key, n):
     return r.zrevrange(key, 0, n - 1, withscores=True)
 
 
@@ -121,10 +125,19 @@ def main():
         plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_score.csv", res_fetch_score)
         print("Fetch score (ms/op):", res_fetch_score)
 
+        # Fetch range
+        res_fetch_range = utils.benchmark(
+            lambda nb: reset_table(conn, key, players_by_tier[nb]),
+            lambda subset: fetch_range(conn, key, 1500, 2000),
+            players_by_tier,
+        )
+        plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_range.csv", res_fetch_range)
+        print("Fetch range (ms/op):", res_fetch_range)
+        
         # Fetch top N
         res_fetch_top = utils.benchmark(
             lambda nb: reset_table(conn, key, players_by_tier[nb]),
-            lambda subset: fetch_top(conn, key, 10),
+            lambda subset: fetch_top_n(conn, key, 10),
             players_by_tier,
         )
         plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_top_n.csv", res_fetch_top)
