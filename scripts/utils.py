@@ -4,7 +4,6 @@ import statistics
 import time
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path("data").resolve()
 INPUT_DIR = DATA_DIR / "input"
 OUTPUT_DIR = DATA_DIR / "output"
@@ -54,7 +53,7 @@ def build_tiers(players, updates):
     return players_by_tier, updates_by_tier
 
 
-def benchmark(prepare, operation, objects):
+def benchmark(prepare, operation, objects, per_object=True):
     averages = {}
 
     for nb_object in NB_OBJECTS:
@@ -73,6 +72,11 @@ def benchmark(prepare, operation, objects):
                 times.append(op_time)
 
         # Average latency per operation in milliseconds
-        averages[nb_object] = statistics.mean(times) * 1000 / len(subset)
+        if per_object:
+            # For write operations, we divide the total time by the number of objects to get average latency per operation
+            averages[nb_object] = statistics.mean(times) * 1000 / len(subset)
+        else:
+            # For read operations, we just take the average time in milliseconds
+            averages[nb_object] = statistics.mean(times) * 1000
 
     return averages
