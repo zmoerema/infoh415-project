@@ -68,8 +68,8 @@ def main():
     os.makedirs(PLOTS_DIR, exist_ok=True)
     os.makedirs(REDIS_PLOTS_DIR, exist_ok=True)
     os.makedirs(STORE_PLOTS_DIR, exist_ok=True)
-    
-    for operation in ["batch_insert", "single_insert", "batch_update", "single_update", "fetch_rank", "fetch_score", "fetch_top_n"]:
+
+    for operation in ["batch_insert", "single_insert", "batch_update", "single_update", "fetch_rank", "fetch_score", "fetch_range", "fetch_top_n"]:
         redis_times = load_times(REDIS_RESULTS_DIR + f"{operation}.csv")
         store_times = load_times(STORE_RESULTS_DIR + f"{operation}.csv")
         plot_single_times(redis_times, "Redis " + operation.replace("_", " ").title(), REDIS_PLOTS_DIR + f"{operation}.png")
