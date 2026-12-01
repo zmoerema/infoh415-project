@@ -165,8 +165,8 @@ The script creates `data/output/players.csv` and `data/output/updates.csv`. It a
 Start Redis and SingleStore as described in [Docker Setup](#docker-setup), then run the benchmarks from the repository root:
 
 ```bash
-python -m scripts.redis.benchmark
-python -m scripts.store.benchmark
+python -m scripts.benchmark.redis
+python -m scripts.benchmark.store
 ```
 
 The results are saved under `data/results/`. Plot the results with:
