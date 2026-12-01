@@ -1,4 +1,6 @@
+import random
 import redis
+
 from .. import utils
 from .. import plots
 
@@ -104,7 +106,7 @@ def main():
         # Fetch rank
         res_fetch_rank = utils.benchmark(
             lambda nb: reset_table(conn, key, players_by_tier[nb]),
-            lambda subset: fetch_rank(conn, key, subset[0][0]),
+            lambda subset: fetch_rank(conn, key, random.choice(subset)[0]),
             players_by_tier,
         )
         plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_rank.csv", res_fetch_rank)
@@ -113,7 +115,7 @@ def main():
         # Fetch score
         res_fetch_score = utils.benchmark(
             lambda nb: reset_table(conn, key, players_by_tier[nb]),
-            lambda subset: fetch_score(conn, key, subset[0][0]),
+            lambda subset: fetch_score(conn, key, random.choice(subset)[0]),
             players_by_tier,
         )
         plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_score.csv", res_fetch_score)
@@ -125,7 +127,7 @@ def main():
             lambda subset: fetch_top(conn, key, 10),
             players_by_tier,
         )
-        plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_top.csv", res_fetch_top)
+        plots.save_times(utils.REDIS_RESULTS_DIR / "fetch_top_n.csv", res_fetch_top)
         print("Fetch top N (ms/op):", res_fetch_top)
 
 
