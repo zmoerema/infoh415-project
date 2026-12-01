@@ -156,6 +156,7 @@ def main():
                 lambda nb: reset_table(cur, players_by_tier[nb]),
                 lambda subset: fetch_rank(cur, random.choice(subset)[0]),
                 players_by_tier,
+                per_object=False
             )
             plots.save_times(utils.STORE_RESULTS_DIR / "fetch_rank.csv", res_fetch_rank)
             print("Fetch rank (ms/op):", res_fetch_rank)
@@ -165,6 +166,7 @@ def main():
                 lambda nb: reset_table(cur, players_by_tier[nb]),
                 lambda subset: fetch_score(cur, random.choice(subset)[0]),
                 players_by_tier,
+                per_object=False
             )
             plots.save_times(utils.STORE_RESULTS_DIR / "fetch_score.csv", res_fetch_score)
             print("Fetch score (ms/op):", res_fetch_score)
@@ -174,6 +176,7 @@ def main():
                 lambda nb: reset_table(cur, players_by_tier[nb]),
                 lambda subset: fetch_range(cur, 1500, 2000),
                 players_by_tier,
+                per_object=False
             )
             plots.save_times(utils.STORE_RESULTS_DIR / "fetch_range.csv", res_fetch_range)
             print("Fetch range (ms/op):", res_fetch_range)
@@ -183,6 +186,7 @@ def main():
                 lambda nb: reset_table(cur, players_by_tier[nb]),
                 lambda subset: fetch_top_n(cur, 10),
                 players_by_tier,
+                per_object=False
             )
             plots.save_times(utils.STORE_RESULTS_DIR / "fetch_top_n.csv", res_fetch_top_n)
             print("Fetch top N (ms/op):", res_fetch_top_n)
