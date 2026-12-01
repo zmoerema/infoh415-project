@@ -65,30 +65,13 @@ def plot_both_times(redis_times: dict, store_times: dict, title: str, png_filena
 
 
 def main():
-    redis_batch_insert_times = load_times(REDIS_RESULTS_DIR + "batch_insert.csv")
-    redis_single_insert_times = load_times(REDIS_RESULTS_DIR + "single_insert.csv")
-    redis_batch_update_times = load_times(REDIS_RESULTS_DIR + "batch_update.csv")
-    redis_single_update_times = load_times(REDIS_RESULTS_DIR + "single_update.csv")
+    for operation in ["batch_insert", "single_insert", "batch_update", "single_update", "fetch_rank", "fetch_score", "fetch_top_n"]:
+        redis_times = load_times(REDIS_RESULTS_DIR + f"{operation}.csv")
+        store_times = load_times(STORE_RESULTS_DIR + f"{operation}.csv")
+        plot_single_times(redis_times, "Redis " + operation.replace("_", " ").title(), REDIS_PLOTS_DIR + f"{operation}.png")
+        plot_single_times(store_times, "SingleStore " + operation.replace("_", " ").title(), STORE_PLOTS_DIR + f"{operation}.png")
+        plot_both_times(redis_times, store_times, operation.replace("_", " ").title(), PLOTS_DIR + f"{operation}.png")
 
-    store_batch_insert_times = load_times(STORE_RESULTS_DIR + "batch_insert.csv")
-    store_single_insert_times = load_times(STORE_RESULTS_DIR + "single_insert.csv")
-    store_batch_update_times = load_times(STORE_RESULTS_DIR + "batch_update.csv")
-    store_single_update_times = load_times(STORE_RESULTS_DIR + "single_update.csv")
-
-    plot_single_times(redis_batch_insert_times, "Redis Batch Insert", REDIS_PLOTS_DIR + "batch_insert.png")
-    plot_single_times(redis_single_insert_times, "Redis Single Insert", REDIS_PLOTS_DIR + "single_insert.png")
-    plot_single_times(redis_batch_update_times, "Redis Batch Update", REDIS_PLOTS_DIR + "batch_update.png")
-    plot_single_times(redis_single_update_times, "Redis Single Update", REDIS_PLOTS_DIR + "single_update.png")
-    
-    plot_single_times(store_batch_insert_times, "SingleStore Batch Insert", STORE_PLOTS_DIR + "batch_insert.png")
-    plot_single_times(store_single_insert_times, "SingleStore Single Insert", STORE_PLOTS_DIR + "single_insert.png")
-    plot_single_times(store_batch_update_times, "SingleStore Batch Update", STORE_PLOTS_DIR + "batch_update.png")
-    plot_single_times(store_single_update_times, "SingleStore Single Update", STORE_PLOTS_DIR + "single_update.png")
-
-    plot_both_times(redis_batch_insert_times, store_batch_insert_times, "Batch insert", PLOTS_DIR + "batch_insert.png")
-    plot_both_times(redis_single_insert_times, store_single_insert_times, "Single insert", PLOTS_DIR + "single_insert.png")
-    plot_both_times(redis_batch_update_times, store_batch_update_times, "Batch update", PLOTS_DIR + "batch_update.png")
-    plot_both_times(redis_single_update_times, store_single_update_times, "Single update", PLOTS_DIR + "single_update.png")
 
 if __name__ == "__main__":
     main()
