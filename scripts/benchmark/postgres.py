@@ -5,7 +5,7 @@ from .. import utils
 from .. import plots
 
 CONFIG = {
-    "user": "root",
+    "user": "docker",
     "password": "docker",
     "host": "localhost",
     "port": 5432,
