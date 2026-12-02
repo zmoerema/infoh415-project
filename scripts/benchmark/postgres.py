@@ -9,6 +9,7 @@ CONFIG = {
     "password": "docker",
     "host": "localhost",
     "port": 5432,
+    "database": "leaderboard",
 }
 
 
@@ -92,9 +93,6 @@ def reset_table(cur, players):
 
 
 def init_db(cur):
-    cur.execute("CREATE DATABASE IF NOT EXISTS leaderboard;")
-    cur.execute("USE leaderboard;")
-
     cur.execute(
         """
         CREATE TABLE IF NOT EXISTS players (
