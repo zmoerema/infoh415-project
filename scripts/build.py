@@ -10,7 +10,10 @@ from . import utils
 def games(path):
     """Reads the .zst in streaming and returns a dict per game."""
     with open(path, "rb") as f:
-        text = io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(f),encoding="utf-8")
+        text = io.TextIOWrapper(
+            zstandard.ZstdDecompressor().stream_reader(f),
+            encoding="utf-8",
+        )
         h = {}
         for line in text:
             if line.startswith("[Event ") and h:
@@ -50,27 +53,43 @@ def main():
     args.players_csv.parent.mkdir(parents=True, exist_ok=True)
     args.updates_csv.parent.mkdir(parents=True, exist_ok=True)
 
-    # Sort games by chronology order
-    rows = sorted(games(args.dataset), key=lambda g: (g.get("UTCDate", ""), g.get("UTCTime", "")))
+    start = {}  # player -> first Elo read
+    game_count = 0
+    update_count = 0
 
-    start = {}      # player -> first read elo (starting elo)
-    updates = []    # (date, hour, player, diff)
-    for game in rows:
-        for who in ("White", "Black"):
-            name, elo, diff = game.get(who), game.get(who + "Elo", ""), game.get(who + "RatingDiff", "")
-            if not name or not elo.isdigit() or not diff.lstrip("+-").isdigit():
-                continue                      # skip game without valid elo or diff elo
-            start.setdefault(name, int(elo))
-            updates.append((game["UTCDate"], game["UTCTime"], name, int(diff)))
+    with open(args.updates_csv, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["date", "time", "name", "diff"])
 
-    # Write results to csv files
-    with open(args.players_csv, "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["name", "rating"]); w.writerows(start.items())
-    with open(args.updates_csv, "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["date", "time", "name", "diff"]); w.writerows(updates)
+        for game in games(args.dataset):
+            game_count += 1
+            for who in ("White", "Black"):
+                name = game.get(who)
+                elo = game.get(who + "Elo", "")
+                diff = game.get(who + "RatingDiff", "")
+                if not name or not elo.isdigit() or not diff.lstrip("+-").isdigit():
+                    continue
 
-    # Print summary
-    print(f"{len(rows)} games, {len(start)} distincts players, {len(updates)} updates")
+                start.setdefault(name, int(elo))
+                writer.writerow(
+                    (
+                        game.get("UTCDate", ""),
+                        game.get("UTCTime", ""),
+                        name,
+                        int(diff),
+                    )
+                )
+                update_count += 1
+
+    with open(args.players_csv, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["name", "rating"])
+        writer.writerows(start.items())
+
+    print(
+        f"{game_count} games, {len(start)} distinct players, "
+        f"{update_count} updates"
+    )
 
 if __name__ == "__main__":
     main()
