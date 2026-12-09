@@ -48,6 +48,12 @@ def main():
         default=utils.OUTPUT_DIR / "updates.csv",
         help=f"updates CSV output (default: {utils.OUTPUT_DIR / 'updates.csv'})",
     )
+    parser.add_argument(
+        "--max-games",
+        type=int,
+        default=None,
+        help="stop after reading this many games (default: read the whole file)",
+    )
     args = parser.parse_args()
 
     args.players_csv.parent.mkdir(parents=True, exist_ok=True)
@@ -62,6 +68,8 @@ def main():
         writer.writerow(["date", "time", "name", "diff"])
 
         for game in games(args.dataset):
+            if args.max_games is not None and game_count >= args.max_games:
+                break
             game_count += 1
             for who in ("White", "Black"):
                 name = game.get(who)
