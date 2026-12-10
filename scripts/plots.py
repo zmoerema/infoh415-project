@@ -68,13 +68,13 @@ def main():
     os.makedirs(utils.STORE_PLOTS_DIR, exist_ok=True)
 
     for operation in ["batch_insert", "single_insert", "batch_update", "single_update", "fetch_rank", "fetch_score", "fetch_range", "fetch_top_n"]:
-        postgres_times = load_times(utils.POSTGRES_RESULTS_DIR + f"{operation}.csv")
-        redis_times = load_times(utils.REDIS_RESULTS_DIR + f"{operation}.csv")
-        store_times = load_times(utils.STORE_RESULTS_DIR + f"{operation}.csv")
-        plot_single_times(postgres_times, "PostgreSQL " + operation.replace("_", " ").title(), utils.POSTGRES_PLOTS_DIR + f"{operation}.png")
-        plot_single_times(redis_times, "Redis " + operation.replace("_", " ").title(), utils.REDIS_PLOTS_DIR + f"{operation}.png")
-        plot_single_times(store_times, "SingleStore " + operation.replace("_", " ").title(), utils.STORE_PLOTS_DIR + f"{operation}.png")
-        plot_all_times(postgres_times, redis_times, store_times, operation.replace("_", " ").title(), utils.POSTGRES_PLOTS_DIR + f"{operation}.png")
+        postgres_times = load_times(utils.POSTGRES_RESULTS_DIR / f"{operation}.csv")
+        redis_times = load_times(utils.REDIS_RESULTS_DIR / f"{operation}.csv")
+        store_times = load_times(utils.STORE_RESULTS_DIR / f"{operation}.csv")
+        plot_single_times(postgres_times, "PostgreSQL " + operation.replace("_", " ").title(), utils.POSTGRES_PLOTS_DIR / f"{operation}.png")
+        plot_single_times(redis_times, "Redis " + operation.replace("_", " ").title(), utils.REDIS_PLOTS_DIR / f"{operation}.png")
+        plot_single_times(store_times, "SingleStore " + operation.replace("_", " ").title(), utils.STORE_PLOTS_DIR / f"{operation}.png")
+        plot_all_times(postgres_times, redis_times, store_times, operation.replace("_", " ").title(), utils.PLOTS_DIR / f"{operation}.png")
 
 
 if __name__ == "__main__":
