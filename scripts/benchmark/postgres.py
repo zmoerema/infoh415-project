@@ -101,6 +101,7 @@ def init_db(cur):
         );
         """
     )
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_rating ON players (rating);")
 
 
 def main():
