@@ -3,6 +3,7 @@ import random
 
 from .. import utils
 from .. import plots
+from psycopg2.extras import execute_values
 
 CONFIG = {
     "user": "docker",
@@ -14,10 +15,14 @@ CONFIG = {
 
 
 def batch_insert(cur, players):
-    cur.executemany(
-        "INSERT INTO players (name, rating) VALUES (%s, %s)",
+    cur.execute("BEGIN")
+    execute_values(
+        cur,
+        "INSERT INTO players (name, rating) VALUES %s",
         players,
+        page_size=10_000,
     )
+    cur.execute("COMMIT")
 
 
 def single_insert(cur, players):
@@ -29,14 +34,22 @@ def single_insert(cur, players):
 
 
 def batch_update(cur, updates):
-    cur.executemany(
+    cur.execute("BEGIN")
+    execute_values(
+        cur,
         """
-        INSERT INTO players (name, rating)
-        VALUES (%s, %s)
-        ON CONFLICT (name) DO UPDATE SET rating = players.rating + EXCLUDED.rating
+        UPDATE players SET rating = players.rating + v.diff
+        FROM (
+            SELECT name, SUM(diff)::int AS diff
+            FROM (VALUES %s) AS t(name, diff)
+            GROUP BY name
+        ) AS v
+        WHERE players.name = v.name
         """,
         updates,
+        page_size=10_000,
     )
+    cur.execute("COMMIT")
 
 
 def single_update(cur, updates):
@@ -110,7 +123,9 @@ def main():
     players_by_tier, updates_by_tier = utils.build_tiers(players, updates)
 
     with psycopg2.connect(**CONFIG) as conn:
+        conn.autocommit = True
         with conn.cursor() as cur:
+            cur.execute("SET synchronous_commit = off")
             init_db(cur)
 
             # Batch insert
