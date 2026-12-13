@@ -39,7 +39,8 @@ def single_update(r, key, updates):
 
 
 def fetch_rank(r, key, name):
-    return r.zrevrank(key, name)
+    score = r.zscore(key, name)
+    return r.zcount(key, f"({score}", "+inf") + 1
 
 
 def fetch_score(r, key, name):
