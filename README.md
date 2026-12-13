@@ -162,9 +162,10 @@ python -m scripts.build
 
 The script creates `data/output/players.csv` and `data/output/updates.csv`. It also accepts explicit input and output file paths.
 
-Start Redis and SingleStore as described in [Docker Setup](#docker-setup), then run the benchmarks from the repository root:
+Start PostgreSQL, Redis and SingleStore as described in [Docker Setup](#docker-setup), then run the benchmarks from the repository root:
 
 ```bash
+python -m scripts.benchmark.postgres
 python -m scripts.benchmark.redis
 python -m scripts.benchmark.store
 ```
