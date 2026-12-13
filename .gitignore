@@ -6,4 +6,6 @@
 **/*.png
 **/*.zst
 
+/data/results/last_metrics.txt
+
 **/__pycache__
