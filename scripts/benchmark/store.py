@@ -90,6 +90,13 @@ def reset_table(cur, players):
     empty_table(cur)
     batch_insert(cur, players)
 
+def reset_and_warm(cur, players):
+    reset_table(cur, players)
+    name = players[0][0]
+    fetch_rank(cur, name)
+    fetch_score(cur, name)
+    fetch_range(cur, 1500, 2000)
+    fetch_top_n(cur, 10)
 
 def init_db(cur):
     cur.execute("CREATE DATABASE IF NOT EXISTS leaderboard;")
@@ -135,7 +142,7 @@ def main():
 
             # Batch update
             res_batch_update = utils.benchmark(
-                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda nb: reset_and_warm(cur, players_by_tier[nb]),
                 lambda subset: batch_update(cur, subset),
                 updates_by_tier,
             )
@@ -144,7 +151,7 @@ def main():
 
             # Single update
             res_single_update = utils.benchmark(
-                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda nb: reset_and_warm(cur, players_by_tier[nb]),
                 lambda subset: single_update(cur, subset),
                 updates_by_tier,
             )
@@ -153,7 +160,7 @@ def main():
 
             # Fetch rank
             res_fetch_rank = utils.benchmark(
-                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda nb: reset_and_warm(cur, players_by_tier[nb]),
                 lambda subset: fetch_rank(cur, random.choice(subset)[0]),
                 players_by_tier,
                 per_object=False
@@ -163,7 +170,7 @@ def main():
 
             # Fetch score
             res_fetch_score = utils.benchmark(
-                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda nb: reset_and_warm(cur, players_by_tier[nb]),
                 lambda subset: fetch_score(cur, random.choice(subset)[0]),
                 players_by_tier,
                 per_object=False
@@ -173,7 +180,7 @@ def main():
 
             # Fetch range
             res_fetch_range = utils.benchmark(
-                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda nb: reset_and_warm(cur, players_by_tier[nb]),
                 lambda subset: fetch_range(cur, 1500, 2000),
                 players_by_tier,
                 per_object=False
@@ -183,7 +190,7 @@ def main():
             
             # Fetch top N
             res_fetch_top_n = utils.benchmark(
-                lambda nb: reset_table(cur, players_by_tier[nb]),
+                lambda nb: reset_and_warm(cur, players_by_tier[nb]),
                 lambda subset: fetch_top_n(cur, 10),
                 players_by_tier,
                 per_object=False
